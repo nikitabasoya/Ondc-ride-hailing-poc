@@ -11,12 +11,18 @@ import App.Flow
 
 import qualified Domain.Journey as Journey
 
-import Services.ConfirmService
-import Services.JourneyQueryService
+import Actions.ConfirmAction
+import Actions.JourneyAction
 
-import Domain.Confirm.ConfirmResponse
+import qualified Beckn.BecknResponse as BecknResponse
+
+import qualified Domain.Confirm.ConfirmRequest as ConfirmRequest
+import qualified Domain.Confirm.ConfirmResponse as ConfirmResponse
+
+import Infrastructure.ContextBuilder
 
 import qualified Types.OnConfirmRequest as OnConfirm
+
 
 registerConfirmRoutes
     :: AppEnv
@@ -29,32 +35,54 @@ registerConfirmRoutes appEnv = do
         journeyKey <-
             pathParam "journeyId"
 
+        let confirmRequest =
+                ConfirmRequest.ConfirmRequest
+                    { ConfirmRequest.journeyId =
+                        journeyKey
+                    }
+
         liftIO $
             runFlow
                 appEnv
-                (confirmJourney journeyKey)
+                (confirm confirmRequest)
 
         maybeJourney <-
             liftIO $
                 runFlow
                     appEnv
-                    (findJourney journeyKey)
+                    (getJourney journeyKey)
 
         case maybeJourney of
 
             Nothing ->
                 text "Journey not found"
 
-            Just journey ->
-                json $
-                    ConfirmResponse
-                        { journeyId =
-                            Journey.journeyId journey
+            Just journey -> do
 
-                        , state =
-                            show
-                                (Journey.currentState journey)
+                responseContext <-
+                    liftIO $
+                        buildContext
+                            "confirm"
+
+                let responseMessage =
+                        ConfirmResponse.ConfirmResponse
+                            { ConfirmResponse.journeyId =
+                                Journey.journeyId journey
+
+                            , ConfirmResponse.state =
+                                show
+                                    (Journey.currentState journey)
+                            }
+
+                json $
+                    BecknResponse.BecknResponse
+                        { BecknResponse.context =
+                            responseContext
+
+                        , BecknResponse.message =
+                            responseMessage
                         }
+
 
 
     post "/on-confirm" $ do
@@ -66,7 +94,7 @@ registerConfirmRoutes appEnv = do
         liftIO $
             runFlow
                 appEnv
-                (assignDriver
+                (assign
                     (OnConfirm.journeyId requestBody)
                     (OnConfirm.driverId requestBody))
 

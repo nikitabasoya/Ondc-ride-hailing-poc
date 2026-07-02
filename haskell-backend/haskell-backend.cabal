@@ -136,6 +136,22 @@ executable haskell-backend
 
         Domain.Status.StatusRequest
 
+        Infrastructure.ContextBuilder
+        Infrastructure.MessageBuilder
+        Infrastructure.AckBuilder
+
+        Clients.ProviderClient
+        Clients.ProviderSearchRequest
+
+        Types.GetJourneyResponse
+        Types.JourneyEventsResponse
+        Types.OfferResponse
+
+        Types.OnSearchRequest
+        Types.OnConfirmRequest
+        Types.OnStatusRequest
+        Types.OnCancelRequest
+
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:

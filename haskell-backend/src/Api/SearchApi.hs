@@ -16,7 +16,13 @@ import Services.SearchService
 import Domain.Search.SearchRequest
 import Domain.Search.SearchResponse
 
+import qualified Beckn.BecknRequest as BecknRequest
+
+import Infrastructure.MessageBuilder
+import Infrastructure.AckBuilder
+
 import qualified Types.OnSearchRequest as OnSearch
+
 
 registerSearchRoutes
     :: AppEnv
@@ -26,9 +32,12 @@ registerSearchRoutes appEnv = do
 
     post "/search" $ do
 
-        requestBody <-
+        becknRequest <-
             jsonData
-                :: ActionM SearchRequest
+                :: ActionM (BecknRequest.BecknRequest SearchRequest)
+
+        let requestBody =
+                BecknRequest.message becknRequest
 
         journey <-
             liftIO $
@@ -38,15 +47,29 @@ registerSearchRoutes appEnv = do
                         (pickupLocation requestBody)
                         (destinationLocation requestBody))
 
-        json $
-            SearchResponse
-                { journeyId =
-                    Journey.journeyId journey
+        let responseMessage =
+                SearchResponse
+                    { journeyId =
+                        Journey.journeyId journey
 
-                , state =
-                    show
-                        (Journey.currentState journey)
-                }
+                    , transactionId =
+                        ""
+
+                    , messageId =
+                        ""
+
+                    , state =
+                        show
+                            (Journey.currentState journey)
+                    }
+
+        response <-
+            liftIO $
+                buildResponse
+                    "search"
+                    responseMessage
+
+        json response
 
 
 
@@ -65,4 +88,9 @@ registerSearchRoutes appEnv = do
                     (OnSearch.vehicleType requestBody)
                     (OnSearch.etaMinutes requestBody))
 
-        text "offer received"
+        ack <-
+            liftIO $
+                buildAckResponse
+                    "on_search"
+
+        json ack

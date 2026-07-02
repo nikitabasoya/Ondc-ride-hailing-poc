@@ -2,6 +2,7 @@
 
 module Infrastructure.ContextBuilder
     ( buildContext
+    , copyContext
     ) where
 
 import Beckn.BecknContext
@@ -13,6 +14,11 @@ import Data.Time
 
 import Data.UUID
 import Data.UUID.V4
+
+
+------------------------------------------------------------
+-- Create a brand new Beckn Context
+------------------------------------------------------------
 
 buildContext
     :: Text
@@ -72,4 +78,36 @@ buildContext actionName = do
 
             , ttl =
                 "PT30S"
+            }
+
+
+------------------------------------------------------------
+-- Copy an existing Beckn Context
+------------------------------------------------------------
+
+copyContext
+    :: BecknContext
+    -> Text
+    -> IO BecknContext
+
+copyContext oldContext actionName = do
+
+    messageUuid <-
+        nextRandom
+
+    currentTime <-
+        getCurrentTime
+
+    pure
+        oldContext
+            { action =
+                actionName
+
+            , messageId =
+                T.pack
+                    (toString messageUuid)
+
+            , timestamp =
+                T.pack
+                    (show currentTime)
             }

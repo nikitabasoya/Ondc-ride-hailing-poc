@@ -12,12 +12,13 @@ import App.Flow
 import qualified Domain.Journey as Journey
 import qualified Domain.Offer as Offer
 
-import Services.JourneyQueryService
-import Services.EventService
+import Actions.JourneyAction
 
 import Types.GetJourneyResponse
 import Types.JourneyEventsResponse
 import Types.OfferResponse
+
+import Services.EventService
 
 
 registerJourneyRoutes
@@ -26,6 +27,9 @@ registerJourneyRoutes
 
 registerJourneyRoutes appEnv = do
 
+    ------------------------------------------------------------------
+    -- Get Journey
+    ------------------------------------------------------------------
 
     get "/journeys/:journeyId" $ do
 
@@ -36,7 +40,7 @@ registerJourneyRoutes appEnv = do
             liftIO $
                 runFlow
                     appEnv
-                    (findJourney journeyKey)
+                    (getJourney journeyKey)
 
         case maybeJourney of
 
@@ -60,14 +64,16 @@ registerJourneyRoutes appEnv = do
                                 (Journey.currentState journey)
                         }
 
-
+    ------------------------------------------------------------------
+    -- Journey Timeline
+    ------------------------------------------------------------------
 
     get "/journeys/:journeyId/events" $ do
 
         journeyKey <-
             pathParam "journeyId"
 
-        timeline <-
+        journeyEvents <-
             liftIO $
                 getTimeline
                     (appEventStore appEnv)
@@ -76,10 +82,12 @@ registerJourneyRoutes appEnv = do
         json $
             JourneyEventsResponse
                 { events =
-                    map show timeline
+                    map show journeyEvents
                 }
 
-
+    ------------------------------------------------------------------
+    -- Selected Offer
+    ------------------------------------------------------------------
 
     get "/journeys/:journeyId/offer" $ do
 
@@ -90,7 +98,7 @@ registerJourneyRoutes appEnv = do
             liftIO $
                 runFlow
                     appEnv
-                    (findJourney journeyKey)
+                    (getJourney journeyKey)
 
         case maybeJourney of
 
@@ -105,7 +113,6 @@ registerJourneyRoutes appEnv = do
                         text "Offer not available"
 
                     Just offer ->
-
                         json $
                             OfferResponse
                                 { responseOfferId =

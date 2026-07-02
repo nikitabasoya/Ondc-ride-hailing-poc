@@ -1,30 +1,123 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 module Clients.ProviderClient
-    ( searchProvider
+    ( sendSearch
+    , sendSelect
+    , sendInit
+    , sendConfirm
+    , sendStatus
+    , sendCancel
     ) where
 
 import Network.HTTP.Simple
-import Data.Aeson
 
-import qualified Data.ByteString.Lazy.Char8 as LBS
+import Clients.ProviderSearchRequest
 
-searchProvider
-    :: Value
+
+------------------------------------------------------------
+-- Search
+------------------------------------------------------------
+
+sendSearch
+    :: String
     -> IO ()
 
-searchProvider requestBody = do
+sendSearch journeyKey = do
 
-    request <-
+    initialRequest <-
         parseRequest
             "POST http://localhost:9001/search"
 
-    let httpRequest =
-            setRequestMethod "POST"
-            $ setRequestBodyJSON requestBody
-            $ request
+    let request =
+            setRequestMethod
+                "POST"
+            $
+            setRequestHeader
+                "Content-Type"
+                ["application/json"]
+            $
+            setRequestBodyJSON
+                ProviderSearchRequest
+                    { journeyId =
+                        journeyKey
+                    }
+            $
+            initialRequest
 
-    _ <-
-        httpNoBody httpRequest
+    response <-
+        httpNoBody
+            request
 
-    pure ()
+    print $
+        getResponseStatusCode
+            response
+
+
+------------------------------------------------------------
+-- Select
+------------------------------------------------------------
+
+sendSelect
+    :: String
+    -> IO ()
+
+sendSelect journeyKey =
+    putStrLn $
+        "TODO : send SELECT -> "
+            ++ journeyKey
+
+
+------------------------------------------------------------
+-- Init
+------------------------------------------------------------
+
+sendInit
+    :: String
+    -> IO ()
+
+sendInit journeyKey =
+    putStrLn $
+        "TODO : send INIT -> "
+            ++ journeyKey
+
+
+------------------------------------------------------------
+-- Confirm
+------------------------------------------------------------
+
+sendConfirm
+    :: String
+    -> IO ()
+
+sendConfirm journeyKey =
+    putStrLn $
+        "TODO : send CONFIRM -> "
+            ++ journeyKey
+
+
+------------------------------------------------------------
+-- Status
+------------------------------------------------------------
+
+sendStatus
+    :: String
+    -> IO ()
+
+sendStatus journeyKey =
+    putStrLn $
+        "TODO : send STATUS -> "
+            ++ journeyKey
+
+
+------------------------------------------------------------
+-- Cancel
+------------------------------------------------------------
+
+sendCancel
+    :: String
+    -> IO ()
+
+sendCancel journeyKey =
+    putStrLn $
+        "TODO : send CANCEL -> "
+            ++ journeyKey

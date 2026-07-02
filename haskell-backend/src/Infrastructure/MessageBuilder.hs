@@ -4,15 +4,18 @@ module Infrastructure.MessageBuilder
     ( buildResponse
     ) where
 
-import Data.Text (Text)
-
 import Beckn.BecknResponse
+import Beckn.BecknContext
 
 import Infrastructure.ContextBuilder
 
+import Data.Aeson (ToJSON)
+import Data.Text (Text)
+
 
 buildResponse
-    :: Text
+    :: ToJSON message
+    => Text
     -> message
     -> IO (BecknResponse message)
 
@@ -20,12 +23,15 @@ buildResponse
     actionName
     responseMessage = do
 
-    context <-
+    responseContext <-
         buildContext
             actionName
 
-    pure
+    pure $
         BecknResponse
-            { context = context
-            , message = responseMessage
+            { context =
+                responseContext
+
+            , message =
+                responseMessage
             }

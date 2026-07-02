@@ -9,9 +9,12 @@ import Web.Scotty
 import App.AppEnv
 import App.Flow
 
-import Services.StatusService
+import Actions.StatusAction
+
+import qualified Domain.Status.StatusRequest as StatusRequest
 
 import qualified Types.OnStatusRequest as OnStatus
+
 
 registerStatusRoutes
     :: AppEnv
@@ -25,25 +28,18 @@ registerStatusRoutes appEnv = do
             jsonData
                 :: ActionM OnStatus.OnStatusRequest
 
+        let statusRequest =
+                StatusRequest.StatusRequest
+                    { StatusRequest.journeyId =
+                        OnStatus.journeyId requestBody
+
+                    , StatusRequest.status =
+                        OnStatus.status requestBody
+                    }
+
         liftIO $
             runFlow
-                appEnv $
-
-                case OnStatus.status requestBody of
-
-                    "DRIVER_ACCEPTED" ->
-                        acceptRide
-                            (OnStatus.journeyId requestBody)
-
-                    "RIDE_STARTED" ->
-                        startRide
-                            (OnStatus.journeyId requestBody)
-
-                    "RIDE_COMPLETED" ->
-                        completeRide
-                            (OnStatus.journeyId requestBody)
-
-                    _ ->
-                        pure ()
+                appEnv
+                (updateStatus statusRequest)
 
         text "status received"

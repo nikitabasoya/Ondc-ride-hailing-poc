@@ -9,9 +9,12 @@ import Web.Scotty
 import App.AppEnv
 import App.Flow
 
-import Services.CancelService
+import Actions.CancelAction
+
+import qualified Domain.Cancel.CancelRequest as CancelRequest
 
 import qualified Types.OnCancelRequest as OnCancel
+
 
 registerCancelRoutes
     :: AppEnv
@@ -24,12 +27,19 @@ registerCancelRoutes appEnv = do
         journeyKey <-
             pathParam "journeyId"
 
+        let cancelRequest =
+                CancelRequest.CancelRequest
+                    { CancelRequest.journeyId =
+                        journeyKey
+                    }
+
         liftIO $
             runFlow
                 appEnv
-                (cancelRide journeyKey)
+                (cancel cancelRequest)
 
         text "cancel requested"
+
 
 
     post "/on-cancel" $ do
@@ -38,10 +48,15 @@ registerCancelRoutes appEnv = do
             jsonData
                 :: ActionM OnCancel.OnCancelRequest
 
+        let cancelRequest =
+                CancelRequest.CancelRequest
+                    { CancelRequest.journeyId =
+                        OnCancel.journeyId requestBody
+                    }
+
         liftIO $
             runFlow
                 appEnv
-                (cancelRide
-                    (OnCancel.journeyId requestBody))
+                (cancel cancelRequest)
 
         text "cancel received"

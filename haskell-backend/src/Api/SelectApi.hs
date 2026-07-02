@@ -11,10 +11,16 @@ import App.Flow
 
 import qualified Domain.Journey as Journey
 
-import Services.SelectService
-import Services.JourneyQueryService
+import Actions.SelectAction
+import Actions.JourneyAction
 
-import Domain.Select.SelectResponse
+import qualified Beckn.BecknResponse as BecknResponse
+
+import qualified Domain.Select.SelectRequest as SelectRequest
+import qualified Domain.Select.SelectResponse as SelectResponse
+
+import Infrastructure.ContextBuilder
+
 
 registerSelectRoutes
     :: AppEnv
@@ -27,29 +33,50 @@ registerSelectRoutes appEnv = do
         journeyKey <-
             pathParam "journeyId"
 
+        let request =
+                SelectRequest.SelectRequest
+                    { SelectRequest.journeyId =
+                        journeyKey
+                    }
+
         liftIO $
             runFlow
                 appEnv
-                (selectOffer journeyKey)
+                (select request)
 
         maybeJourney <-
             liftIO $
                 runFlow
                     appEnv
-                    (findJourney journeyKey)
+                    (getJourney journeyKey)
 
         case maybeJourney of
 
             Nothing ->
                 text "Journey not found"
 
-            Just journey ->
-                json $
-                    SelectResponse
-                        { journeyId =
-                            Journey.journeyId journey
+            Just journey -> do
 
-                        , state =
-                            show
-                                (Journey.currentState journey)
+                responseContext <-
+                    liftIO $
+                        buildContext
+                            "select"
+
+                let responseMessage =
+                        SelectResponse.SelectResponse
+                            { SelectResponse.journeyId =
+                                Journey.journeyId journey
+
+                            , SelectResponse.state =
+                                show
+                                    (Journey.currentState journey)
+                            }
+
+                json $
+                    BecknResponse.BecknResponse
+                        { BecknResponse.context =
+                            responseContext
+
+                        , BecknResponse.message =
+                            responseMessage
                         }

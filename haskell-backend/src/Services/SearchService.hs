@@ -7,7 +7,6 @@ import App.AppEnv
 import App.Flow
 
 import Control.Monad.Reader
-import Control.Monad.IO.Class
 
 import Domain.Journey
 import Domain.JourneyFactory
@@ -21,6 +20,8 @@ import State.JourneyEvent
 import State.JourneyStateEngine
 
 import Services.EventService
+
+import Clients.ProviderClient
 
 
 createNewJourney
@@ -69,6 +70,16 @@ createNewJourney
             eventBus
             journeyKey
             SearchRequested
+
+    ------------------------------------------------------------
+    -- Notify Provider
+    ------------------------------------------------------------
+
+    liftIO $
+        sendSearch
+            journeyKey
+
+    ------------------------------------------------------------
 
     maybeJourney <-
         liftIO $
@@ -123,10 +134,17 @@ attachOfferFromProvider
 
             let providerOffer =
                     Offer
-                        { offerId = "provider-offer"
-                        , driverName = driverNameValue
-                        , vehicleType = vehicleTypeValue
-                        , etaMinutes = etaValue
+                        { offerId =
+                            "provider-offer"
+
+                        , driverName =
+                            driverNameValue
+
+                        , vehicleType =
+                            vehicleTypeValue
+
+                        , etaMinutes =
+                            etaValue
                         }
 
             let updatedJourney =
@@ -141,7 +159,8 @@ attachOfferFromProvider
                     updatedJourney
 
             liftIO $
-                recordEvent
+                applyEvent
+                    journeyStore
                     eventStore
                     eventBus
                     journeyKey

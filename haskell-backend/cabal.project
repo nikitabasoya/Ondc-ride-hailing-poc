@@ -1,0 +1,4 @@
+packages: .
+
+constraints:
+  megaparsec == 9.7.0

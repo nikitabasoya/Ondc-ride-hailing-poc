@@ -1,0 +1,24 @@
+# Node.js
+**/node_modules/
+
+# Rust
+**/target/
+
+# Haskell
+**/dist-newstyle/
+
+# Environment files
+**/.env
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+
+# IntelliJ
+.idea/

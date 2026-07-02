@@ -1,0 +1,30 @@
+INSERT INTO drivers
+(
+    id,
+    name,
+    vehicle_number,
+    vehicle_type,
+    status
+)
+VALUES
+(
+    gen_random_uuid(),
+    'Krishna Tyagi',
+    'DL01AB1234',
+    'Auto',
+    'OFFLINE'
+),
+(
+    gen_random_uuid(),
+    'Rohan',
+    'DL01AB5678',
+    'Car',
+    'OFFLINE'
+),
+(
+    gen_random_uuid(),
+    'Mohan',
+    'DL01AB1234',
+    'Auto',
+    'OFFLINE'
+);

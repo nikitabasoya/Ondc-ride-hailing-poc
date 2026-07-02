@@ -1,38 +1,37 @@
 {-# LANGUAGE OverloadedStrings #-}
 
-module Api.SseApi where
+module Api.SseApi
+    ( registerSseRoutes
+    ) where
 
 import Web.Scotty
 
-import Control.Monad.IO.Class
+import App.AppEnv
+
+import Store.EventBus
+
 import Control.Concurrent.STM
 
 import qualified Data.Text.Lazy as TL
 
-import Store.EventBus
-import Types.AppContext
 
 registerSseRoutes
-    :: AppContext
+    :: AppEnv
     -> ScottyM ()
 
-registerSseRoutes appContext = do
+registerSseRoutes appEnv = do
 
-    get "/events/:journeyId" $ do
-
-        _journeyId <-
-            pathParam "journeyId"
-                :: ActionM String
+    get "/events/stream" $ do
 
         subscriber <-
             liftIO $
                 subscribe
-                    (eventBus appContext)
+                    (appEventBus appEnv)
 
-        message <-
+        eventMessage <-
             liftIO $
                 atomically $
                     readTChan subscriber
 
         text $
-            TL.pack message
+            TL.pack eventMessage

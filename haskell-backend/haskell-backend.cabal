@@ -75,33 +75,66 @@ executable haskell-backend
         Store.EventStore
         Store.EventBus
         Services.EventService
-        Services.JourneyService
-        Services.RustConfirmClient
-        Services.RustCancelClient
-        Types.AppContext
-        Api.CustomerApi
-        Types.SearchRideRequest
-        Types.SearchRideResponse
-        Types.GetJourneyResponse
-        Types.JourneyEventsResponse
         Domain.Offer
-        Types.OfferResponse
-        Types.SelectOfferRequest
-        Types.SelectOfferResponse
-        Types.ConfirmRideResponse
-        Types.RegisterDriverRequest
-        Types.RegisterDriverResponse
-        Types.DriverStatusResponse
         Domain.RideRequest
-        Types.RideRequestResponse
-        Types.AcceptRideResponse
-        Types.OnSearchRequest
-        Types.OnConfirmRequest
-        Types.OnStatusRequest
-        Types.OnCancelRequest
+        Storage.JourneyStorage
+
+        Infrastructure.UUID
+
+        Domain.JourneyFactory
+
+        
+        App.AppEnv
+        App.Builder
+        App.Flow
+        App.Prelude
+        App.Runner
+        App.Server
+
+        Services.SearchService
+        Services.SelectService
+        Services.JourneyQueryService
+        Services.CancelService
+        Services.ConfirmService
+        Services.StatusService
+        State.JourneyStateEngine
+
+        Api.SearchApi
+        Api.SelectApi
+        Api.ConfirmApi
+        Api.StatusApi
+        Api.CancelApi
+        Api.JourneyApi
         Api.SseApi
-        Services.RustProviderClient
-        Types.RustSearchRequest
+
+        Beckn.Ack
+        Beckn.AckMessage
+        Beckn.BecknContext
+        Beckn.BecknRequest
+        Beckn.BecknResponse
+
+        Actions.SearchAction
+        Actions.SelectAction
+        Actions.ConfirmAction
+        Actions.StatusAction
+        Actions.CancelAction
+        Actions.InitAction
+        Actions.JourneyAction
+
+        Domain.Search.SearchRequest
+        Domain.Search.SearchResponse
+
+        Domain.Select.SelectRequest
+        Domain.Select.SelectResponse
+
+        Domain.Confirm.ConfirmRequest
+        Domain.Confirm.ConfirmResponse
+
+        Domain.Cancel.CancelRequest
+
+        Domain.Init.InitRequest
+
+        Domain.Status.StatusRequest
 
 
     -- LANGUAGE extensions used by modules in this package.
@@ -126,6 +159,8 @@ executable haskell-backend
         mtl,
 
         stm,
+
+        wai,
 
         wai-cors,
 

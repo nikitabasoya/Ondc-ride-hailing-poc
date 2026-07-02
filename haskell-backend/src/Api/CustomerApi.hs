@@ -11,7 +11,15 @@ import qualified Data.Text.Lazy as TL
 
 import qualified Domain.Offer as Offer
 
-import Types.AppContext
+import App.AppEnv
+
+import Services.SearchRideService
+import Services.SelectRideService
+import Services.ConfirmRideService
+import Services.StatusRideService
+import Services.CancelRideService
+import Services.JourneyQueryService
+
 import Types.SearchRideRequest
 import Types.SearchRideResponse
 import Types.GetJourneyResponse
@@ -25,11 +33,8 @@ import qualified Types.OnConfirmRequest as OnConfirm
 import qualified Types.OnStatusRequest as OnStatus
 import qualified Types.OnCancelRequest as OnCancel
 
-import Services.JourneyService
 import Services.EventService
-import Services.RustProviderClient
-import Services.RustConfirmClient
-import Services.RustCancelClient
+
 
 import State.JourneyEvent
 

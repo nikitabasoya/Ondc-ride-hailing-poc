@@ -76,7 +76,6 @@ executable haskell-backend
         Store.EventBus
         Services.EventService
         Domain.Offer
-        Domain.RideRequest
         Storage.JourneyStorage
 
         Infrastructure.UUID
@@ -142,6 +141,9 @@ executable haskell-backend
 
         Clients.ProviderClient
         Clients.ProviderSearchRequest
+        Clients.ProviderSelectRequest
+        Clients.ProviderConfirmRequest
+        Clients.ProviderCancelRequest
 
         Types.GetJourneyResponse
         Types.JourneyEventsResponse

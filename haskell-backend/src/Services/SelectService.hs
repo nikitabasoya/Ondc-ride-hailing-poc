@@ -6,10 +6,12 @@ import App.AppEnv
 import App.Flow
 
 import Control.Monad.Reader
-import Control.Monad.IO.Class
 
 import State.JourneyEvent
 import State.JourneyStateEngine
+
+import Clients.ProviderClient
+
 
 selectOffer
     :: String
@@ -34,3 +36,11 @@ selectOffer
             eventBus
             journeyKey
             OfferSelectedEvent
+
+    ------------------------------------------------------------
+    -- Notify Provider
+    ------------------------------------------------------------
+
+    liftIO $
+        sendSelect
+            journeyKey

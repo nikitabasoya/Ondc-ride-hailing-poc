@@ -16,6 +16,9 @@ import Storage.JourneyStorage
 import State.JourneyEvent
 import State.JourneyStateEngine
 
+import Clients.ProviderClient
+
+
 confirmJourney
     :: String
     -> Flow ()
@@ -39,6 +42,14 @@ confirmJourney
             eventBus
             journeyKey
             BookingConfirmedEvent
+
+    ------------------------------------------------------------
+    -- Notify Provider
+    ------------------------------------------------------------
+
+    liftIO $
+        sendConfirm
+            journeyKey
 
 
 assignDriver

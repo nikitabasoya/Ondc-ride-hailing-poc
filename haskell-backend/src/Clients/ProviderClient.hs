@@ -11,8 +11,10 @@ module Clients.ProviderClient
 
 import Network.HTTP.Simple
 
-import Clients.ProviderSearchRequest
-
+import qualified Clients.ProviderSearchRequest as ProviderSearchRequest
+import qualified Clients.ProviderSelectRequest as ProviderSelectRequest
+import qualified Clients.ProviderConfirmRequest as ProviderConfirmRequest
+import qualified Clients.ProviderCancelRequest as ProviderCancelRequest
 
 ------------------------------------------------------------
 -- Search
@@ -37,8 +39,8 @@ sendSearch journeyKey = do
                 ["application/json"]
             $
             setRequestBodyJSON
-                ProviderSearchRequest
-                    { journeyId =
+                ProviderSearchRequest.ProviderSearchRequest
+                    { ProviderSearchRequest.journeyId =
                         journeyKey
                     }
             $
@@ -61,10 +63,35 @@ sendSelect
     :: String
     -> IO ()
 
-sendSelect journeyKey =
-    putStrLn $
-        "TODO : send SELECT -> "
-            ++ journeyKey
+sendSelect journeyKey = do
+
+    initialRequest <-
+        parseRequest
+            "POST http://localhost:9001/select"
+
+    let request =
+            setRequestMethod
+                "POST"
+            $
+            setRequestHeader
+                "Content-Type"
+                ["application/json"]
+            $
+            setRequestBodyJSON
+                ProviderSelectRequest.ProviderSelectRequest
+                    { ProviderSelectRequest.journeyId =
+                        journeyKey
+                    }
+            $
+            initialRequest
+
+    response <-
+        httpNoBody
+            request
+
+    print $
+        getResponseStatusCode
+            response
 
 
 ------------------------------------------------------------
@@ -89,10 +116,35 @@ sendConfirm
     :: String
     -> IO ()
 
-sendConfirm journeyKey =
-    putStrLn $
-        "TODO : send CONFIRM -> "
-            ++ journeyKey
+sendConfirm journeyKey = do
+
+    initialRequest <-
+        parseRequest
+            "POST http://localhost:9001/confirm"
+
+    let request =
+            setRequestMethod
+                "POST"
+            $
+            setRequestHeader
+                "Content-Type"
+                ["application/json"]
+            $
+            setRequestBodyJSON
+                ProviderConfirmRequest.ProviderConfirmRequest
+                    { ProviderConfirmRequest.journeyId =
+                        journeyKey
+                    }
+            $
+            initialRequest
+
+    response <-
+        httpNoBody
+            request
+
+    print $
+        getResponseStatusCode
+            response
 
 
 ------------------------------------------------------------
@@ -117,7 +169,32 @@ sendCancel
     :: String
     -> IO ()
 
-sendCancel journeyKey =
-    putStrLn $
-        "TODO : send CANCEL -> "
-            ++ journeyKey
+sendCancel journeyKey = do
+
+    initialRequest <-
+        parseRequest
+            "POST http://localhost:9001/cancel"
+
+    let request =
+            setRequestMethod
+                "POST"
+            $
+            setRequestHeader
+                "Content-Type"
+                ["application/json"]
+            $
+            setRequestBodyJSON
+                ProviderCancelRequest.ProviderCancelRequest
+                    { ProviderCancelRequest.journeyId =
+                        journeyKey
+                    }
+            $
+            initialRequest
+
+    response <-
+        httpNoBody
+            request
+
+    print $
+        getResponseStatusCode
+            response

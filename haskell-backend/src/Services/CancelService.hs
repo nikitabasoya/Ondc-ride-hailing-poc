@@ -6,10 +6,12 @@ import App.AppEnv
 import App.Flow
 
 import Control.Monad.Reader
-import Control.Monad.IO.Class
 
 import State.JourneyEvent
 import State.JourneyStateEngine
+
+import Clients.ProviderClient
+
 
 cancelRide
     :: String
@@ -34,3 +36,11 @@ cancelRide
             eventBus
             journeyKey
             RideCancelledEvent
+
+    ------------------------------------------------------------
+    -- Notify Provider
+    ------------------------------------------------------------
+
+    liftIO $
+        sendCancel
+            journeyKey

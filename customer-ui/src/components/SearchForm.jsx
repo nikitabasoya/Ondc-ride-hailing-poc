@@ -1,42 +1,57 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import LocationAutocomplete from "./LocationAutocomplete";
 
-function SearchForm({ onSearch }) {
-  const [pickup, setPickup] = useState("");
-  const [destination, setDestination] = useState("");
+function SearchForm({ loading, onSearch }) {
+  const [pickup, setPickup] = useState(null);
+  const [destination, setDestination] = useState(null);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSearch = useCallback(() => {
+    if (!pickup) {
+      setError("Please select a pickup location.");
+      return;
+    }
+
+    if (!destination) {
+      setError("Please select a destination.");
+      return;
+    }
+
+    if (pickup.name.toLowerCase() === destination.name.toLowerCase()) {
+      setError("Pickup and destination cannot be the same.");
+      return;
+    }
+
+    setError("");
 
     onSearch({
-      pickupLocation: pickup,
-      destination: destination,
+      pickup,
+      destination,
     });
-  };
+  }, [pickup, destination, onSearch]);
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>Find a Ride</h2>
-
-      <div>
-        <input
-          type="text"
-          placeholder="Pickup Location"
+    <>
+      <div className="search-card">
+        <LocationAutocomplete
+          placeholder="📍 Pickup Location"
           value={pickup}
-          onChange={(e) => setPickup(e.target.value)}
+          onSelect={setPickup}
         />
-      </div>
 
-      <div>
-        <input
-          type="text"
-          placeholder="Destination"
+        <LocationAutocomplete
+          placeholder="🏁 Destination"
           value={destination}
-          onChange={(e) => setDestination(e.target.value)}
+          onSelect={setDestination}
         />
+
+        <button disabled={loading} onClick={handleSearch}>
+          {loading ? "⏳ Searching..." : "Search Ride"}
+        </button>
       </div>
 
-      <button type="submit">Search Ride</button>
-    </form>
+      {error && <div className="search-error">{error}</div>}
+    </>
   );
 }
 
